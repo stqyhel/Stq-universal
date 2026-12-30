@@ -1,0 +1,9 @@
+stq-universal/
+├── index.html
+├── api/
+│   ├── generate.js
+│   ├── verify.js
+│   └── admin.js
+├── lib/
+│   └── database.js
+└── package.json
