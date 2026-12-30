@@ -1,9 +1,562 @@
-stq-universal/
-├── index.html
-├── api/
-│   ├── generate.js
-│   ├── verify.js
-│   └── admin.js
-├── lib/
-│   └── database.js
-└── package.json
+– 😢 lala 5 hours KO ginawa
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+
+local LOOTLABS_LINK = "https://lootdest.org/s?kfhKdbwT"
+local VALID_KEY = "YOUR_SECRET_KEY_HERE" -- Set your key here
+
+local function copyToClipboard(text)
+	local clip = (typeof(setclipboard) == "function" and setclipboard)
+		or (typeof(toclipboard) == "function" and toclipboard)
+	if clip then
+		local ok = pcall(clip, text)
+		if ok then return true end
+	end
+	return false
+end
+
+local function RunClassicAdmin()
+	local flying, noclip = false, false
+	local flySpeed, walkSpeed, jumpPower = 50, 16, 50
+	local vertical = 0
+	local velocity, align
+	local changedParts = {}
+
+	local function character()
+		local c = player.Character
+		if not c then return end
+		return c, c:FindFirstChildOfClass("Humanoid"), c:FindFirstChild("HumanoidRootPart")
+	end
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "ClassicAdmin"
+	gui.ResetOnSpawn = false
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	local function make(class, props, parent)
+		local o = Instance.new(class)
+		for k, v in pairs(props) do o[k] = v end
+		o.Parent = parent
+		return o
+	end
+
+	local function button(text, parent, color)
+		return make("TextButton", {
+			Text = text, Size = UDim2.new(1, -8, 0, 30),
+			BackgroundColor3 = color or Color3.fromRGB(163, 162, 165),
+			BorderSizePixel = 3, BorderColor3 = Color3.fromRGB(70, 70, 70),
+			Font = Enum.Font.Arcade, TextSize = 16, TextColor3 = Color3.new(0, 0, 0),
+		}, parent)
+	end
+
+	local function list(props, parent)
+		local f = make("ScrollingFrame", props, parent)
+		f.BackgroundTransparency = 1
+		f.BorderSizePixel = 0
+		f.CanvasSize = UDim2.new()
+		f.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		f.ScrollBarThickness = 6
+		make("UIListLayout", {Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center}, f)
+		return f
+	end
+
+	local main = make("Frame", {
+		Size = UDim2.new(0, 230, 0, 300), Position = UDim2.new(0.5, -115, 0, 10),
+		BackgroundColor3 = Color3.fromRGB(196, 40, 28), BorderSizePixel = 4,
+	}, gui)
+
+	-- classic stud dots
+	for x = 0, 8 do
+		for y = 0, 11 do
+			local stud = make("Frame", {
+				Size = UDim2.new(0, 14, 0, 14), Position = UDim2.new(0, x * 25 + 8, 0, y * 25 + 6),
+				BackgroundColor3 = Color3.fromRGB(220, 70, 55), BorderSizePixel = 0,
+			}, main)
+			make("UICorner", {CornerRadius = UDim.new(1, 0)}, stud)
+		end
+	end
+
+	local title = button("BLOCK ADMIN  [drag]", main, Color3.fromRGB(245, 205, 48))
+	title.Position = UDim2.new(0, 4, 0, 4)
+	local names = {"Movement", "Speed", "Player", "Visual", "World", "Teleport", "Speeds", "Jumps", "Effects", "Camera", "Time", "Colors"}
+	local pages = {}
+	for i = 1, #names do
+		pages[i] = list({Size = UDim2.new(1, 0, 1, -82), Position = UDim2.new(0, 0, 0, 42), Visible = false}, main)
+	end
+	local prev = button("< Prev", main)
+	prev.Size, prev.Position = UDim2.new(0.5, -8, 0, 28), UDim2.new(0, 4, 1, -34)
+	local nextPage = button("Next >", main)
+	nextPage.Size, nextPage.Position = UDim2.new(0.5, -8, 0, 28), UDim2.new(0.5, 4, 1, -34)
+	local page = 1
+	local function showPage(n)
+		pages[page].Visible = false
+		page = (n - 1) % #pages + 1
+		pages[page].Visible = true
+		title.Text = names[page] .. " " .. page .. "/" .. #pages
+	end
+	prev.Activated:Connect(function() showPage(page - 1) end)
+	nextPage.Activated:Connect(function() showPage(page + 1) end)
+	showPage(1)
+	local menu = pages[1]
+
+	local open = button("MENU", gui, Color3.fromRGB(245, 205, 48))
+	open.Size = UDim2.new(0, 70, 0, 30)
+	open.Position = UDim2.new(0, 10, 0, 10)
+	open.Activated:Connect(function() main.Visible = not main.Visible end)
+
+	-- dragging (mouse and touch)
+	local dragStart, startPos
+	title.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			dragStart, startPos = i.Position, main.Position
+			i.Changed:Connect(function()
+				if i.UserInputState == Enum.UserInputState.End then dragStart = nil end
+			end)
+		end
+	end)
+	UIS.InputChanged:Connect(function(i)
+		if dragStart and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+			local d = i.Position - dragStart
+			main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+		end
+	end)
+
+	local function stopFly()
+		flying = false
+		if velocity then velocity:Destroy() velocity = nil end
+		if align then align:Destroy() align = nil end
+		local _, hum = character()
+		if hum then hum.PlatformStand = false end
+	end
+
+	local function startFly()
+		local _, hum, root = character()
+		if not (hum and root) then return end
+		flying = true
+		hum.PlatformStand = true
+		local att = root:FindFirstChild("RootAttachment")
+		velocity = make("LinearVelocity", {Attachment0 = att, MaxForce = math.huge, VectorVelocity = Vector3.zero}, root)
+		align = make("AlignOrientation", {Attachment0 = att, Mode = Enum.OrientationAlignmentMode.OneAttachment,
+			MaxTorque = math.huge, Responsiveness = 50}, root)
+	end
+
+	local flyButton = button("Fly: OFF", menu)
+	flyButton.Activated:Connect(function()
+		if flying then stopFly() else startFly() end
+		flyButton.Text = "Fly: " .. (flying and "ON" or "OFF")
+	end)
+
+	local up = button("Fly Up (hold / Space)", menu)
+	local down = button("Fly Down (hold / Ctrl)", menu)
+	for b, dir in pairs({[up] = 1, [down] = -1}) do
+		b.MouseButton1Down:Connect(function() vertical = dir end)
+		b.MouseButton1Up:Connect(function() vertical = 0 end)
+		b.MouseLeave:Connect(function() vertical = 0 end)
+	end
+
+	local clipButton = button("Noclip: OFF", menu)
+	clipButton.Activated:Connect(function()
+		noclip = not noclip
+		clipButton.Text = "Noclip: " .. (noclip and "ON" or "OFF (clip)")
+		if not noclip then
+			for part in pairs(changedParts) do part.CanCollide = true end
+			changedParts = {}
+		end
+	end)
+
+	menu = pages[2]
+	local function stepper(name, get, set)
+		local label = button("", menu, Color3.fromRGB(242, 243, 243))
+		local function change(amount)
+			set(math.clamp(get() + amount, 0, 300))
+			label.Text = name .. ": " .. get()
+		end
+		button(name .. " +10", menu).Activated:Connect(function() change(10) end)
+		button(name .. " -10", menu).Activated:Connect(function() change(-10) end)
+		change(0)
+	end
+	stepper("Fly Speed", function() return flySpeed end, function(v) flySpeed = v end)
+	stepper("Walk Speed", function() return walkSpeed end, function(v) walkSpeed = v end)
+	stepper("Jump", function() return jumpPower end, function(v) jumpPower = v end)
+
+	menu = pages[3]
+	button("Reset Character", menu).Activated:Connect(function()
+		local _, hum = character()
+		if hum then hum.Health = 0 end
+	end)
+
+	-- mini explorer
+	local explorer = make("Frame", {
+		Size = UDim2.new(0, 220, 0, 300), Position = UDim2.new(1, -240, 0.5, -150),
+		BackgroundColor3 = Color3.fromRGB(13, 105, 172), BorderSizePixel = 4, Visible = false,
+	}, gui)
+	local back = button("< Back", explorer, Color3.fromRGB(245, 205, 48))
+	back.Position = UDim2.new(0, 4, 0, 4)
+	local items = list({Size = UDim2.new(1, 0, 1, -44), Position = UDim2.new(0, 0, 0, 42)}, explorer)
+	local current = game
+
+	local function show(obj)
+		current = obj
+		back.Text = "< " .. obj.Name
+		for _, c in ipairs(items:GetChildren()) do
+			if c:IsA("TextButton") then c:Destroy() end
+		end
+		for i, child in ipairs(obj:GetChildren()) do
+			if i > 100 then break end
+			pcall(function()
+				button(child.Name .. " (" .. child.ClassName .. ")", items).Activated:Connect(function() show(child) end)
+			end)
+		end
+	end
+	back.Activated:Connect(function() show(current.Parent or game) end)
+	menu = pages[5]
+	button("Explorer", menu).Activated:Connect(function()
+		explorer.Visible = not explorer.Visible
+		if explorer.Visible then show(workspace) end
+	end)
+
+	RunService.Stepped:Connect(function()
+		local c, hum, root = character()
+		if not (c and hum and root) then return end
+		hum.WalkSpeed = walkSpeed
+		hum.UseJumpPower = true
+		hum.JumpPower = jumpPower
+		if noclip then
+			for _, p in ipairs(c:GetDescendants()) do
+				if p:IsA("BasePart") and p.CanCollide then
+					changedParts[p] = true
+					p.CanCollide = false
+				end
+			end
+		end
+		if flying and velocity then
+			local y = vertical
+			if not UIS:GetFocusedTextBox() then
+				if UIS:IsKeyDown(Enum.KeyCode.Space) then y = 1 end
+				if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then y = -1 end
+			end
+			velocity.VectorVelocity = (hum.MoveDirection + Vector3.new(0, y, 0)) * flySpeed
+			align.CFrame = workspace.CurrentCamera.CFrame.Rotation
+		end
+	end)
+
+	player.CharacterAdded:Connect(function()
+		stopFly()
+		changedParts = {}
+		flyButton.Text = "Fly: OFF"
+	end)
+
+	local Lighting = game:GetService("Lighting")
+
+	local function toggle(name, parent, callback)
+		local on = false
+		local b = button(name .. ": OFF", parent)
+		b.Activated:Connect(function()
+			on = not on
+			b.Text = name .. (on and ": ON" or ": OFF")
+			callback(on)
+		end)
+	end
+	local function action(name, parent, callback)
+		button(name, parent).Activated:Connect(callback)
+	end
+
+	-- Movement
+	local infJump, clickTp = false, false
+	toggle("Infinite Jump", pages[1], function(on) infJump = on end)
+	UIS.JumpRequest:Connect(function()
+		local _, hum = character()
+		if infJump and hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
+	end)
+
+	-- Player
+	action("Sit", pages[3], function()
+		local _, hum = character()
+		if hum then hum.Sit = true end
+	end)
+	toggle("Freeze", pages[3], function(on)
+		local _, _, root = character()
+		if root then root.Anchored = on end
+	end)
+	local spinner
+	toggle("Spin", pages[3], function(on)
+		if spinner then spinner:Destroy() spinner = nil end
+		local _, _, root = character()
+		if on and root then
+			spinner = make("BodyAngularVelocity", {MaxTorque = Vector3.new(0, math.huge, 0), AngularVelocity = Vector3.new(0, 10, 0)}, root)
+		end
+	end)
+
+	-- Visual
+	local esp = false
+	toggle("Player ESP", pages[4], function(on) esp = on end)
+	task.spawn(function()
+		while true do
+			for _, p in ipairs(Players:GetPlayers()) do
+				local c = p ~= player and p.Character
+				if c then
+					local h = c:FindFirstChild("AdminESP")
+					if esp and not h then
+						make("Highlight", {Name = "AdminESP"}, c)
+					elseif not esp and h then
+						h:Destroy()
+					end
+				end
+			end
+			task.wait(1)
+		end
+	end)
+	local old = {Lighting.Ambient, Lighting.Brightness, Lighting.GlobalShadows}
+	toggle("Fullbright", pages[4], function(on)
+		Lighting.Ambient = on and Color3.new(1, 1, 1) or old[1]
+		Lighting.Brightness = on and 2 or old[2]
+		Lighting.GlobalShadows = not on and old[3]
+	end)
+	toggle("Wide FOV", pages[4], function(on)
+		workspace.CurrentCamera.FieldOfView = on and 110 or 70
+	end)
+
+	-- World
+	local gravity = workspace.Gravity
+	toggle("Low Gravity", pages[5], function(on) workspace.Gravity = on and 40 or gravity end)
+	action("Day", pages[5], function() Lighting.ClockTime = 14 end)
+	action("Night", pages[5], function() Lighting.ClockTime = 0 end)
+
+	-- Teleport
+	toggle("Click Teleport", pages[6], function(on) clickTp = on end)
+	local mouse = player:GetMouse()
+	mouse.Button1Down:Connect(function()
+		local c = character()
+		if clickTp and c and mouse.Target then c:PivotTo(CFrame.new(mouse.Hit.Position + Vector3.new(0, 4, 0))) end
+	end)
+	local index = 0
+	action("TP To Next Player", pages[6], function()
+		local others = Players:GetPlayers()
+		table.remove(others, table.find(others, player))
+		if #others == 0 then return end
+		index = index % #others + 1
+		local c, target = character(), others[index].Character
+		if c and target then c:PivotTo(target:GetPivot() + Vector3.new(0, 4, 0)) end
+	end)
+	local saved
+	action("Save Position", pages[6], function()
+		local c = character()
+		if c then saved = c:GetPivot() end
+	end)
+	action("Go To Saved", pages[6], function()
+		local c = character()
+		if c and saved then c:PivotTo(saved) end
+	end)
+
+	-- draggable explorer
+	local bar = button("EXPLORER  [drag]", explorer, Color3.fromRGB(163, 162, 165))
+	bar.Size, bar.Position = UDim2.new(1, 0, 0, 30), UDim2.new(0, 0, 0, -34)
+	local held, from, origin
+	bar.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			held, from, origin = i, i.Position, explorer.Position
+		end
+	end)
+	UIS.InputChanged:Connect(function(i)
+		if held and (i == held or i.UserInputType == Enum.UserInputType.MouseMovement) then
+			local d = i.Position - from
+			explorer.Position = UDim2.new(origin.X.Scale, origin.X.Offset + d.X, origin.Y.Scale, origin.Y.Offset + d.Y)
+		end
+	end)
+	UIS.InputEnded:Connect(function(i)
+		if held and (i == held or i.UserInputType == Enum.UserInputType.MouseButton1) then held = nil end
+	end)
+
+	-- Speeds and Jumps
+	for _, v in ipairs({16, 32, 50, 75, 100, 150, 200, 300}) do
+		action("Walk Speed " .. v, pages[7], function() walkSpeed = v end)
+	end
+	for _, v in ipairs({50, 75, 100, 150, 200, 300}) do
+		action("Jump " .. v, pages[8], function() jumpPower = v end)
+	end
+
+	-- Effects
+	for _, kind in ipairs({"Sparkles", "Fire", "Smoke", "ForceField"}) do
+		local effect
+		toggle(kind, pages[9], function(on)
+			if effect then effect:Destroy() effect = nil end
+			local _, _, root = character()
+			if on and root then effect = make(kind, {}, root) end
+		end)
+	end
+
+	-- Camera
+	for _, v in ipairs({30, 50, 70, 90, 120}) do
+		action("FOV " .. v, pages[10], function() workspace.CurrentCamera.FieldOfView = v end)
+	end
+	local zoom = player.CameraMaxZoomDistance
+	toggle("Far Zoom", pages[10], function(on) player.CameraMaxZoomDistance = on and 1000 or zoom end)
+
+	-- Time
+	for _, v in ipairs({0, 6, 9, 12, 15, 18, 21}) do
+		action("Time " .. v .. ":00", pages[11], function() Lighting.ClockTime = v end)
+	end
+
+	-- Colors
+	for _, name in ipairs({"Bright red", "Bright blue", "Bright yellow", "Bright green", "Really black", "Institutional white", "Hot pink"}) do
+		action(name, pages[12], function()
+			local c = character()
+			if not c then return end
+			for _, p in ipairs(c:GetChildren()) do
+				if p:IsA("BasePart") then p.Color = BrickColor.new(name).Color end
+			end
+		end)
+	end
+
+	-- extra button pages (10 buttons per page)
+	local function addPages(title_, entries)
+		local target
+		for i, e in ipairs(entries) do
+			if (i - 1) % 10 == 0 then
+				table.insert(names, title_)
+				target = list({Size = UDim2.new(1, 0, 1, -82), Position = UDim2.new(0, 0, 0, 42), Visible = false}, main)
+				table.insert(pages, target)
+			end
+			action(e[1], target, e[2])
+		end
+		showPage(page)
+	end
+
+	local function values(label, numbers, apply)
+		local entries = {}
+		for _, n in ipairs(numbers) do
+			table.insert(entries, {label .. " " .. n, function() apply(n) end})
+		end
+		addPages(label, entries)
+	end
+
+	local function eachPart(apply)
+		local c = character()
+		if not c then return end
+		for _, p in ipairs(c:GetChildren()) do
+			if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then apply(p) end
+		end
+	end
+
+	values("Fly Speed", {10, 25, 50, 75, 100, 150, 200, 250, 300, 500}, function(n) flySpeed = n end)
+	values("Gravity", {0, 10, 25, 50, 75, 100, 150, 196, 300, 500}, function(n) workspace.Gravity = n end)
+	values("Fog", {50, 100, 200, 300, 500, 750, 1000, 2500, 5000, 100000}, function(n) Lighting.FogEnd = n end)
+	values("Brightness", {0, 1, 2, 3, 4, 5, 6, 7, 8, 10}, function(n) Lighting.Brightness = n end)
+	values("Invisible %", {0, 10, 20, 30, 40, 50, 60, 70, 80, 100}, function(n)
+		eachPart(function(p) p.Transparency = n / 100 end)
+	end)
+	values("Shine %", {0, 10, 20, 30, 40, 50, 60, 70, 80, 100}, function(n)
+		eachPart(function(p) p.Reflectance = n / 100 end)
+	end)
+
+	local materials = {}
+	for _, m in ipairs(Enum.Material:GetEnumItems()) do
+		table.insert(materials, {m.Name, function()
+			pcall(eachPart, function(p) p.Material = m end)
+		end})
+	end
+	addPages("Materials", materials)
+
+	local colors = {}
+	for i = 0, 127 do
+		local color = BrickColor.palette(i)
+		table.insert(colors, {color.Name, function()
+			eachPart(function(p) p.Color = color.Color end)
+		end})
+	end
+	addPages("All Colors", colors)
+
+	-- developer tools
+	local Stats = game:GetService("Stats")
+	local LogService = game:GetService("LogService")
+	local Tags = game:GetService("CollectionService")
+	local Pathfinding = game:GetService("PathfindingService")
+
+	local panel = make("Frame", {Size = UDim2.new(0, 260, 0, 220), Position = UDim2.new(0, 10, 1, -240),
+		BackgroundColor3 = Color3.fromRGB(13, 105, 172), BorderSizePixel = 4, Visible = false}, gui)
+	local close = button("OUTPUT  (tap to close)", panel, Color3.fromRGB(245, 205, 48))
+	close.Position = UDim2.new(0, 4, 0, 4)
+	close.Activated:Connect(function() panel.Visible = false end)
+	local scroll = list({Size = UDim2.new(1, -8, 1, -42), Position = UDim2.new(0, 4, 0, 40)}, panel)
+	local text = make("TextLabel", {Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+		Font = Enum.Font.Code, TextSize = 14, TextColor3 = Color3.new(1, 1, 1), Text = ""}, scroll)
+	local function output(lines)
+		text.Text = #lines > 0 and table.concat(lines, "\n", 1, math.min(#lines, 60)) or "Nothing found"
+		panel.Visible = true
+	end
+
+	local function find(class)
+		local lines = {}
+		for _, o in ipairs(game:GetDescendants()) do
+			pcall(function()
+				if o:IsA(class) then table.insert(lines, o:GetFullName()) end
+			end)
+		end
+		output(lines)
+	end
+
+	local function logs(onlyErrors)
+		local lines = {}
+		local history = LogService:GetLogHistory()
+		for i = #history, 1, -1 do
+			if not onlyErrors or history[i].messageType == Enum.MessageType.MessageError then
+				table.insert(lines, history[i].message)
+			end
+		end
+		output(lines)
+	end
+
+	local markers = {}
+	local function mark(position)
+		table.insert(markers, make("Part", {Size = Vector3.one, Position = position, Anchored = true,
+			CanCollide = false, CanQuery = false, Material = Enum.Material.Neon, Color = Color3.new(0, 1, 0)}, workspace))
+	end
+
+	addPages("Dev Tools", {
+		{"Console", function() logs(false) end},
+		{"Error Log", function() logs(true) end},
+		{"Ping", function() output({"Ping: " .. math.floor(player:GetNetworkPing() * 1000) .. " ms"}) end},
+		{"FPS", function()
+			local dt = RunService.RenderStepped:Wait()
+			output({"FPS: " .. math.floor(1 / dt)})
+		end},
+		{"Memory", function() output({"Memory: " .. math.floor(Stats:GetTotalMemoryUsageMb()) .. " MB"}) end},
+		{"Instance Count", function() output({"Instances: " .. #workspace:GetDescendants() .. " in Workspace"}) end},
+		{"Sounds", function() find("Sound") end},
+		{"Animations", function() find("Animation") end},
+		{"Modules", function() find("ModuleScript") end},
+		{"GUI Objects", function() find("GuiObject") end},
+		{"Meshes", function() find("MeshPart") end},
+		{"Remotes", function() find("RemoteEvent") end},
+		{"Selected Attributes", function()
+			local lines = {current:GetFullName()}
+			for k, v in pairs(current:GetAttributes()) do table.insert(lines, k .. " = " .. tostring(v)) end
+			output(lines)
+		end},
+		{"Selected Tags", function()
+			local lines = {current:GetFullName()}
+			for _, tag in ipairs(Tags:GetTags(current)) do table.insert(lines, tag) end
+			output(lines)
+		end},
+		{"Raycast Forward", function()
+			local cam = workspace.CurrentCamera
+			local hit = workspace:Raycast(cam.CFrame.Position, cam.CFrame.LookVector * 500)
+			if hit then mark(hit.Position) end
+			output({hit and (hit.Instance:GetFullName() .. "\nDistance: " .. math.floor(hit.Distance)) or "No hit"})
+		end},
+		{"Path To Mouse", function()
+			local _, _, root = character()
+			if not root then return end
+			local path = Pathfinding:CreatePath()
+			local ok = pcall(function() path:ComputeAsync(root.Position, mouse.Hit.Position) end)
+			if ok then
+				for _, point in ipairs(path:GetWaypoints()) do mark(point.Position) end
+			end
+			output({"Path: " .. (ok and path.Status.Name or "failed")})
+		end},
+		{"Clear Mark
