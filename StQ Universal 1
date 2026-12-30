@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StQ Universal | Key System</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #080810;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  background: #12121e;
+  border: 1px solid #29253d;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 0 35px #7545ff18;
+}
+
+.logo {
+  text-align: center;
+  font-size: 29px;
+  font-weight: bold;
+  color: #a78bfa;
+}
+
+.subtitle {
+  text-align: center;
+  color: #88889d;
+  font-size: 12px;
+  margin-top: 8px;
+  letter-spacing: 2px;
+}
+
+.line {
+  height: 1px;
+  background: #29253d;
+  margin: 25px 0;
+}
+
+h2 {
+  text-align: center;
+  font-size: 23px;
+  margin-bottom: 10px;
+}
+
+.description {
+  color: #9292a5;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 25px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  background: #7950e8;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+button:hover {
+  background: #916dff;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  background: #1d1b2c;
+  border: 1px solid #39334f;
+  border-radius: 9px;
+  color: white;
+  outline: none;
+  margin-top: 10px;
+}
+
+input:focus {
+  border-color: #956aff;
+}
+
+.status {
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+  margin-top: 18px;
+  min-height: 18px;
+}
+
+.footer {
+  text-align: center;
+  color: #656579;
+  font-size: 11px;
+  margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="logo">StQ Universal</div>
+  <div class="subtitle">KEY AUTHENTICATION SYSTEM</div>
+
+  <div class="line"></div>
+
+  <h2>Welcome Back</h2>
+
+  <p class="description">
+    Access the StQ Universal system.
+    Get your access key to continue.
+  </p>
+
+  <button onclick="getKey()">
+    GET KEY
+  </button>
+
+  <div class="line"></div>
+
+  <h2>Verify Access</h2>
+
+  <input
+    type="text"
+    id="key"
+    placeholder="Enter your access key"
+  >
+
+  <button onclick="verifyKey()">
+    VERIFY KEY
+  </button>
+
+  <div class="status" id="status">
+    Waiting for authentication...
+  </div>
+
+  <div class="footer">
+    StQ Universal © 2026
+    <br><br>
+    Secure Key Authentication
+  </div>
+
+</div>
+
+<script>
+function getKey() {
+  document.getElementById("status").textContent =
+    "Key generation service is being configured.";
+}
+
+function verifyKey() {
+  document.getElementById("status").textContent =
+    "Verification service is being configured.";
+}
+</script>
+</body>
+</html>
