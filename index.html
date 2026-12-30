@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090811">
+<title>StQ Universal | Key System</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Inter, Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 50% 0%, #49218b38, transparent 50%),
+    #090811;
+}
+
+header {
+  height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7%;
+  border-bottom: 1px solid #ffffff12;
+  background: #090811cc;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  backdrop-filter: blur(15px);
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.brand span {
+  color: #a77aff;
+}
+
+.online {
+  font-size: 11px;
+  color: #8cf5b0;
+  background: #153b2944;
+  border: 1px solid #287c4a;
+  border-radius: 30px;
+  padding: 8px 13px;
+}
+
+main {
+  width: 92%;
+  max-width: 900px;
+  margin: 65px auto;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 38px;
+  animation: appear .7s ease;
+}
+
+.tag {
+  display: inline-block;
+  padding: 8px 15px;
+  border: 1px solid #7445bc;
+  border-radius: 30px;
+  color: #c9aaff;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: clamp(36px, 7vw, 62px);
+  font-weight: 900;
+  letter-spacing: -3px;
+}
+
+h1 span {
+  color: #a77aff;
+}
+
+.hero p {
+  color: #9290a6;
+  margin-top: 15px;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.panel {
+  background: linear-gradient(145deg, #171323, #100e19);
+  border: 1px solid #ffffff15;
+  border-radius: 18px;
+  padding: 27px;
+  margin-bottom: 20px;
+  box-shadow: 0 15px 50px #0005;
+}
+
+.panel h2 {
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.sub {
+  color: #9290a6;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.providers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13px;
+}
+
+.provider {
+  border: 1px solid #ffffff18;
+  background: #ffffff05;
+  border-radius: 13px;
+  padding: 20px 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: .2s;
+  color: white;
+}
+
+.provider:hover {
+  border-color: #9865ff;
+  background: #9865ff15;
+  transform: translateY(-3px);
+}
+
+.provider.selected {
+  border-color: #a77aff;
+  background: #7540d522;
+  box-shadow: 0 0 20px #8651ff20;
+}
+
+.provider .symbol {
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+.provider strong {
+  font-size: 13px;
+  display: block;
+}
+
+.provider small {
+  display: block;
+  color: #88869c;
+  margin-top: 7px;
+  font-size: 10px;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 13px;
+  font-weight: 800;
+  transition: .2s;
+}
+
+.primary {
+  width: 100%;
+  color: white;
+  background: linear-gradient(100deg, #7040d9, #a05bff);
+  box-shadow: 0 5px 22px #8645ee35;
+  margin-top: 20px;
+}
+
+.primary:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+.input {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #ffffff20;
+  background: #090811;
+  color: white;
+  outline: none;
+  border-radius: 10px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.input:focus {
+  border-color: #a77aff;
+}
+
+.status {
+  font-size: 12px;
+  color: #aaa5bc;
+  text-align: center;
+  margin-top: 17px;
+  min-height: 18px;
+}
+
+.info {
+  border: 1px solid #6943a7;
+  background: #6a39aa14;
+  padding: 15px;
+  border-radius: 11px;
+  color: #c7b5e9;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 17px;
+}
+
+footer {
+  text-align: center;
+  color: #69667b;
+  font-size: 11px;
+  padding: 25px;
+  border-top: 1px solid #ffffff12;
+  line-height: 2;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width: 550px) {
+  main { margin-top: 42px; }
+  .panel { padding: 20px; }
+  .providers { gap: 7px; }
+  .provider { padding: 16px 4px; }
+  .provider strong { font-size: 11px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">StQ <span>Universal</span></div>
+  <div class="online">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="tag">UNIVERSAL ACCESS SYSTEM</div>
+  <h1>StQ <span>Universal</span></h1>
+  <p>
+    Welcome to StQ Universal.<br>
+    Select an access option and manage your authentication.
+  </p>
+</section>
+
+<section class="panel">
+  <h2>01 / Select Provider</h2>
+  <p class="sub">
+    Choose an access provider interface.
+  </p>
+
+  <div class="providers">
+
+    <button class="provider" onclick="selectProvider('LootLabs',this)">
+      <div class="symbol">🔓</div>
+      <strong>LootLabs</strong>
+      <small>Provider placeholder</small>
+    </button>
+
+    <button class="provider" onclick="selectProvider('Linkvertise',this)">
+      <div class="symbol">🔗</div>
+      <strong>Linkvertise</strong>
+      <small>Provider placeholder</small>
+    </button>
+
+    <button class="provider" onclick="selectProvider('Work.ink',this)">
+      <div class="symbol">⚡</div>
+      <strong>Work.ink</strong>
+      <small>Provider placeholder</small>
+    </button>
+
+  </div>
+
+  <button class="primary" onclick="continueAccess()">
+    CONTINUE
+  </button>
+
+  <div class="status" id="providerStatus">
+    No provider selected.
+  </div>
+
+  <div class="info">
+    Provider integrations are not connected yet. These options
+    currently serve as interface placeholders.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>02 / Key Authentication</h2>
+  <p class="sub">
+    Enter your StQ Universal access key below.
+  </p>
+
+  <input
+    class="input"
+    id="keyInput"
+    type="text"
+    placeholder="Enter your access key..."
+    autocomplete="off"
+  >
+
+  <button class="primary" onclick="verifyKey()">
+    VERIFY ACCESS
+  </button>
+
+  <div class="status" id="verifyStatus">
+    Waiting for verification...
+  </div>
+</section>
+
+<section class="panel">
+  <h2>03 / System Information</h2>
+  <p class="sub">
+    StQ Universal authentication interface.
+  </p>
+  <div class="info">
+    Version: 2.0<br>
+    Authentication: Backend pending<br>
+    Key duration: 24 hours (planned)<br>
+    Status: Interface online
+  </div>
+</section>
+
+</main>
+
+<footer>
+  StQ Universal © 2026<br>
+  Universal Access & Authentication System
+</footer>
+
+<script>
+let selectedProvider = "";
+
+function selectProvider(name, element) {
+  selectedProvider = name;
+
+  document.querySelectorAll(".provider").forEach(button => {
+    button.classList.remove("selected");
+  });
+
+  element.classList.add("selected");
+
+  document.getElementById("providerStatus").textContent =
+    name + " selected. Integration is not connected yet.";
+}
+
+function continueAccess() {
+  const status = document.getElementById("providerStatus");
+
+  if (!selectedProvider) {
+    status.textContent = "Please select a provider first.";
+    return;
+  }
+
+  status.textContent =
+    selectedProvider + " is selected. Provider integration is pending.";
+}
+
+async function verifyKey() {
+  const key = document.getElementById("keyInput").value.trim();
+  const status = document.getElementById("verifyStatus");
+
+  if (!key) {
+    status.textContent = "Please enter an access key.";
+    return;
+  }
+
+  status.textContent = "Connecting to verification server...";
+
+  try {
+    const response = await fetch("/api/verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ key })
+    });
+
+    const result = await response.json();
+
+    status.textContent = result.message ||
+      (result.valid ? "Access granted!" : "Invalid key.");
+
+    status.style.color = result.valid ? "#8cf5b0" : "#ff8888";
+
+  } catch (error) {
+    status.style.color = "#ffcc88";
+    status.textContent =
+      "Verification server is not connected yet.";
+  }
+}
+</script>
+
+</body>
+</html>
